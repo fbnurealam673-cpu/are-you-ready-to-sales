@@ -1,0 +1,55 @@
+import React from "react";
+import { notFound } from "next/navigation";
+import { ThemeProvider } from "../../../components/ThemeProvider";
+import { Navbar } from "../../../components/Navbar";
+import { CheckoutFormClient } from "./CheckoutFormClient";
+
+import { API_BASE } from "../../../lib/api-base";
+async function getStoreMeta(slug: string) {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/stores/${slug}/meta`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export default async function CheckoutPage({
+  params,
+}: {
+  params: { slug: string };
+}) {
+  const { slug } = params;
+  const store = await getStoreMeta(slug);
+
+  if (!store) {
+    notFound();
+  }
+
+  return (
+    <ThemeProvider themeConfig={store.themeConfig}>
+      <Navbar
+        storeSlug={slug}
+        storeName={store.storeName}
+        logoUrl={store.logoUrl}
+        tagline={store.brandingInfo?.tagline}
+      />
+
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div className="mb-6">
+          <h1 className="text-2xl sm:text-3xl font-black text-foreground">
+            অর্ডার সম্পন্ন করুন
+          </h1>
+          <p className="text-xs text-muted-foreground mt-1">
+            ক্যাশ অন ডেলিভারি অথবা বিকাশ/নগদে পেমেন্ট করে অর্ডার সম্পন্ন করুন।
+          </p>
+        </div>
+
+        <CheckoutFormClient storeSlug={slug} />
+      </main>
+    </ThemeProvider>
+  );
+}
