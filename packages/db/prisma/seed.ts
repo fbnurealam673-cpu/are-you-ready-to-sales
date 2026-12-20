@@ -7,16 +7,21 @@ async function main() {
   console.log("🌱 Starting database seed...");
 
   // 1. Seed Users
-  const defaultPassword = "Password123!";
+  const defaultPassword = process.env.SEED_PASSWORD || "Password123!";
   const passwordHash = await argon2.hash(defaultPassword);
 
+  // Super admin: email/password can be set from environment variables
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@platform.local";
+  const adminPassword = process.env.ADMIN_PASSWORD || defaultPassword;
+  const adminPasswordHash = await argon2.hash(adminPassword);
+
   const superAdmin = await prisma.user.upsert({
-    where: { email: "admin@platform.local" },
+    where: { email: adminEmail },
     update: {},
     create: {
-      email: "admin@platform.local",
+      email: adminEmail,
       fullName: "Platform Super Admin",
-      passwordHash,
+      passwordHash: adminPasswordHash,
       role: UserRole.SUPER_ADMIN,
       isActive: true,
       isVerified: true,
